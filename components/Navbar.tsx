@@ -1,0 +1,81 @@
+/*
+  Student Name: Minyan Liu
+  Date: December 2, 2026
+
+  Program: Site header for WildVista.
+  This is a client component because it reads the Auth session. Guests
+  see Animals, Sign in, and Sign up. After login the header shows the
+  user's email and a Sign out button instead of those two links. Staff
+  is still not in the navbar. Admins open /staff from the list page.
+
+  Input: the Auth session from supabase.auth.
+  Processing: getSession and onAuthStateChange set the email. Sign out
+  clears the session and returns to /.
+  Output: the header at the top of every page.
+*/
+
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { supabase } from "@/lib/supabase";
+
+export default function Navbar() {
+  const [email, setEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!supabase) {
+      return;
+    }
+
+    supabase.auth.getSession().then(({ data }) => {
+      setEmail(data.session?.user.email ?? null);
+    });
+
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setEmail(session?.user.email ?? null);
+    });
+
+    return () => {
+      data.subscription.unsubscribe();
+    };
+  }, []);
+
+  async function handleSignOut() {
+    if (!supabase) {
+      return;
+    }
+    await supabase.auth.signOut();
+    window.location.href = "/";
+  }
+
+  return (
+    <header className="bg-emerald-900 text-white">
+      <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+        <Link href="/" className="font-bold tracking-wide">
+          WildVista
+        </Link>
+        <nav className="flex items-center gap-4 text-sm">
+          <Link href="/">Animals</Link>
+          {email ? (
+            <>
+              <span className="max-w-48 truncate text-emerald-100">{email}</span>
+              <button
+                type="button"
+                className="rounded border border-emerald-100 px-3 py-1 text-red-200 hover:bg-emerald-800"
+                onClick={handleSignOut}
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link href="/login">Sign in</Link>
+              <Link href="/register">Sign up</Link>
+            </>
+          )}
+        </nav>
+      </div>
+    </header>
+  );
+}
