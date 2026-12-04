@@ -20,8 +20,7 @@ export default function Home() {
     <main className="flex-1 max-w-5xl mx-auto w-full p-6 space-y-4">
       <h1 className="text-2xl font-bold">WildVista</h1>
       <p className="text-stone-600">
-        A third-party animal directory inspired by the Calgary Zoo. Guests can
-        browse. Sign up is optional. Only admins can change records.
+        Discover wildlife. Explore habitats. Support conservation.
       </p>
       <AnimalPortal />
     </main>

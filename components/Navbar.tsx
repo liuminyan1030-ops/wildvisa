@@ -52,7 +52,8 @@ export default function Navbar() {
   return (
     <header className="bg-emerald-900 text-white">
       <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
-        <Link href="/" className="font-bold tracking-wide">
+        <Link href="/" className="font-bold tracking-wide flex items-center gap-2">
+          <img src="/images/logo.jpg" alt="" className="h-8 w-8 rounded-full" />
           WildVista
         </Link>
         <nav className="flex items-center gap-4 text-sm">
