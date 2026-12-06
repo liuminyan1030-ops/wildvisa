@@ -35,17 +35,3 @@ lib/animalRow.ts
 lib/loginSchema.ts
 lib/animalSchema.ts
 ```
-
-## Work split
-
-- **Minyan** — project setup, `layout.tsx`, Navbar, Footer, `lib/supabase.ts`, `lib/types.ts`, `lib/animalRow.ts`, home page, AnimalPortal, SearchBox, login, register, staff page, `LoginForm`, `RegisterForm`, `loginSchema`, `.env.local`, Vercel deploy
-- **Yen** — AnimalList, AnimalCard, animal details page
-- **Iris** — AnimalForm, `animalSchema`
-
-Everyone must commit at least once.
-
-## Notes from Phase 1 / instructor
-
-- Small data: search and filters in the **browser**
-- Database and staff login: **Supabase** (change only if the instructor requires NextAuth later)
-- This is a course project, not the official Calgary Zoo website
