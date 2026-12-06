@@ -1,9 +1,9 @@
-# WildVista (empty architecture)
+# WildVista
 
 CPRG 306 Phase 2 — MYI Studio  
 Minyan Liu, Iris Dunbar, Hoang Yen Nguyen
 
-Third-party animal directory inspired by the Calgary Zoo. This folder is an empty Next.js shell for GitHub. Clone it, pick your files, then commit your part.
+Third-party animal directory inspired by the Calgary Zoo. Guests can browse and search. Signed-in admins can add, edit, and remove animals.
 
 ## Run
 
@@ -17,25 +17,30 @@ npm run dev
 ```
 app/page.tsx                 List / search
 app/animals/[id]/page.tsx    Animal details
-app/login/page.tsx           Staff login
-app/staff/page.tsx           Staff add / edit / remove
+app/login/page.tsx           Sign in
+app/register/page.tsx        Sign up
+app/staff/page.tsx           Admin add / edit / remove
 components/Navbar.tsx
 components/Footer.tsx
 components/SearchBox.tsx
+components/AnimalPortal.tsx  Parent for the list page
 components/AnimalList.tsx
 components/AnimalCard.tsx
 components/AnimalForm.tsx
-components/AnimalPortal.tsx  Parent for the list page
+components/LoginForm.tsx
+components/RegisterForm.tsx
 lib/supabase.ts
 lib/types.ts
-data/animals.ts
+lib/animalRow.ts
+lib/loginSchema.ts
+lib/animalSchema.ts
 ```
 
 ## Work split
 
-- **Minyan** — `layout.tsx`, Navbar, Footer, `lib/supabase.ts`, `.env.local`, Vercel deploy
-- **Yen** — AnimalPortal, SearchBox, AnimalList, AnimalCard (browser filter)
-- **Iris** — details page, login, staff page, AnimalForm (CRUD)
+- **Minyan** — project setup, `layout.tsx`, Navbar, Footer, `lib/supabase.ts`, `lib/types.ts`, `lib/animalRow.ts`, home page, AnimalPortal, SearchBox, login, register, staff page, `LoginForm`, `RegisterForm`, `loginSchema`, `.env.local`, Vercel deploy
+- **Yen** — AnimalList, AnimalCard, animal details page
+- **Iris** — AnimalForm, `animalSchema`
 
 Everyone must commit at least once.
 
