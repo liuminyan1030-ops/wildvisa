@@ -121,15 +121,19 @@ export default function AnimalForm({
         {...register("imageUrl")}
       />
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
-      <div className="flex gap-2">
-        <button type="submit" className="rounded bg-emerald-800 px-4 py-2 text-white">
-          {editingAnimal ? "Save" : "Add"}
-        </button>
+      <div className="flex gap-4 pt-1">
         {onCancel ? (
-          <button type="button" className="rounded border px-4 py-2" onClick={onCancel}>
+          <button
+            type="button"
+            className="rounded bg-red-700 px-4 py-2 text-white"
+            onClick={onCancel}
+          >
             Cancel
           </button>
         ) : null}
+        <button type="submit" className="rounded bg-emerald-800 px-4 py-2 text-white">
+          {editingAnimal ? "Save" : "Add"}
+        </button>
       </div>
     </form>
   );

@@ -5,23 +5,25 @@
   Program: Parent for the WildVista animals list page.
   This client component loads every animal from the public.animals table
   and filters by name and habitat in the browser. Guests and regular
-  users only browse. If the signed-in user has a row in admins, a Staff
-  page link is shown. Child components receive data and callbacks; 
+  users only browse. If the signed-in user has a row in admins, AnimalForm
+  is shown above the search box and each card gets Edit and Remove.
+  Child components receive data and callbacks; this parent writes rows.
 
   Input: none from page.tsx. Rows come from Supabase. The auth session
-  comes from supabase.auth.
+  comes from supabase.auth. AnimalForm sends the six fields on submit.
   Processing: select loads the list. getSession plus the admins table set
-  isAdmin. .filter() runs in the browser on each keystroke.
-  Output: error text, an admin or regular-user bar, SearchBox, and AnimalList.
+  isAdmin. .filter() runs in the browser on each keystroke. Insert,
+  update, and delete run only after the admins check.
+  Output: error text, the add/edit form for admins, SearchBox, and AnimalList.
 */
 
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { toAnimal, type AnimalRow } from "@/lib/animalRow";
+import { toAnimal, toRowPayload, type AnimalRow } from "@/lib/animalRow";
 import type { Animal } from "@/lib/types";
+import AnimalForm from "./AnimalForm";
 import SearchBox from "./SearchBox";
 import AnimalList from "./AnimalList";
 
@@ -32,6 +34,8 @@ export default function AnimalPortal() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const [editing, setEditing] = useState<Animal | null>(null);
+  const [formError, setFormError] = useState("");
 
   async function loadAnimals() {
     if (!supabase) {
@@ -85,6 +89,60 @@ export default function AnimalPortal() {
     };
   }, []);
 
+  async function handleSubmit(animal: Omit<Animal, "id">) {
+    if (!supabase) {
+      setFormError("Add Supabase keys to .env.local first.");
+      return false;
+    }
+    if (!animal.name || !animal.species || !animal.habitat) {
+      setFormError("Name, species, and habitat are required.");
+      return false;
+    }
+
+    const payload = toRowPayload(animal);
+    if (editing) {
+      const { error } = await supabase
+        .from("animals")
+        .update(payload)
+        .eq("id", editing.id);
+      if (error) {
+        setFormError(error.message);
+        return false;
+      }
+    } else {
+      const { error } = await supabase.from("animals").insert(payload);
+      if (error) {
+        setFormError(error.message);
+        return false;
+      }
+    }
+
+    setFormError("");
+    setEditing(null);
+    await loadAnimals();
+    return true;
+  }
+
+  async function handleRemove(animal: Animal) {
+    if (!supabase) {
+      return;
+    }
+    const ok = window.confirm(`Delete "${animal.name}"?`);
+    if (!ok) {
+      return;
+    }
+    const { error } = await supabase.from("animals").delete().eq("id", animal.id);
+    if (error) {
+      setFormError(error.message);
+      return;
+    }
+    if (editing?.id === animal.id) {
+      setEditing(null);
+    }
+    setFormError("");
+    await loadAnimals();
+  }
+
   const filtered = animals.filter((animal) => {
     const nameOk = animal.name.toLowerCase().includes(name.toLowerCase());
     const habitatOk = habitat === "" || animal.habitat === habitat;
@@ -108,11 +166,16 @@ export default function AnimalPortal() {
       )}
 
       {isAdmin && (
-        <div className="flex items-center justify-between rounded-xl border bg-white p-4">
-          <p>Admin can add, edit, and delete animals.</p>
-          <Link href="/staff" className="rounded bg-emerald-800 px-3 py-1 text-sm text-white">
-            Staff page
-          </Link>
+        <div id="animal-form">
+          <AnimalForm
+            editingAnimal={editing}
+            error={formError}
+            onSubmit={handleSubmit}
+            onCancel={() => {
+              setEditing(null);
+              setFormError("");
+            }}
+          />
         </div>
       )}
 
@@ -129,7 +192,22 @@ export default function AnimalPortal() {
         onHabitatChange={setHabitat}
       />
       <p className="text-sm text-stone-500">{filtered.length} animals</p>
-      <AnimalList animals={filtered} />
+      <AnimalList
+        animals={filtered}
+        onEdit={
+          isAdmin
+            ? (animal) => {
+                setEditing(animal);
+                setFormError("");
+                document.getElementById("animal-form")?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "start",
+                });
+              }
+            : undefined
+        }
+        onRemove={isAdmin ? handleRemove : undefined}
+      />
     </div>
   );
 }

@@ -5,8 +5,8 @@
   Program: Site header for WildVista.
   This is a client component because it reads the Auth session. Guests
   see Animals, Sign in, and Sign up. After login the header shows the
-  user's email and a Sign out button instead of those two links. Staff
-  is still not in the navbar. Admins open /staff from the list page.
+  user's email and a Sign out button instead of those two links. Admins
+  add, edit, and remove animals on the list page. /staff is still a route.
 
   Input: the Auth session from supabase.auth.
   Processing: getSession and onAuthStateChange set the email. Sign out

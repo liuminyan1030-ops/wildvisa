@@ -7,6 +7,7 @@
  * message telling the visitor that no animals match. Otherwise it loops
  * through the array and renders one AnimalCard per animal in a responsive
  * grid. It does not fetch from Supabase and does not filter the data.
+ * Optional onEdit and onRemove are passed through to each card.
  */
 "use client";
 
@@ -15,19 +16,24 @@ import AnimalCard from "./AnimalCard";
 
 type AnimalListProps = {
   animals: Animal[];
+  onEdit?: (animal: Animal) => void;
+  onRemove?: (animal: Animal) => void;
 };
 
-export default function AnimalList({ animals }: AnimalListProps) {
-  // Empty state
+export default function AnimalList({ animals, onEdit, onRemove }: AnimalListProps) {
   if (animals.length === 0) {
     return <p className="text-stone-500">No animals found.</p>;
   }
 
-  // One card per animal
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {animals.map((animal) => (
-        <AnimalCard key={animal.id} animal={animal} />
+        <AnimalCard
+          key={animal.id}
+          animal={animal}
+          onEdit={onEdit}
+          onRemove={onRemove}
+        />
       ))}
     </div>
   );
