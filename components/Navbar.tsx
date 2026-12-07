@@ -5,12 +5,13 @@
   Program: Site header for WildVista.
   This is a client component because it reads the Auth session. Guests
   see Animals, Sign in, and Sign up. After login the header shows the
-  user's email and a Sign out button instead of those two links. Admins
-  add, edit, and remove animals on the list page. /staff is still a route.
+  user's email and a Sign out button. Admins see Add Animals instead of
+  Animals; that link opens AnimalForm. The logo always returns to the list.
 
-  Input: the Auth session from supabase.auth.
-  Processing: getSession and onAuthStateChange set the email. Sign out
-  clears the session and returns to /.
+  Input: the Auth session from supabase.auth, plus a row in admins.
+  Processing: getSession and onAuthStateChange set the email. The admins
+  table decides whether the Add Animals link is shown. Sign out clears
+  the session and returns to /.
   Output: the header at the top of every page.
 */
 
@@ -22,24 +23,48 @@ import { supabase } from "@/lib/supabase";
 
 export default function Navbar() {
   const [email, setEmail] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (!supabase) {
       return;
     }
 
-    supabase.auth.getSession().then(({ data }) => {
-      setEmail(data.session?.user.email ?? null);
-    });
+    async function readAccess() {
+      if (!supabase) {
+        return;
+      }
+      const { data } = await supabase.auth.getSession();
+      const user = data.session?.user;
+      setEmail(user?.email ?? null);
+      if (!user?.id) {
+        setIsAdmin(false);
+        return;
+      }
+      const { data: adminRows } = await supabase
+        .from("admins")
+        .select("user_id")
+        .eq("user_id", user.id);
+      setIsAdmin(Boolean(adminRows && adminRows.length > 0));
+    }
 
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setEmail(session?.user.email ?? null);
+    void readAccess();
+
+    const { data } = supabase.auth.onAuthStateChange(() => {
+      void readAccess();
     });
 
     return () => {
       data.subscription.unsubscribe();
     };
   }, []);
+
+  function goToList() {
+    if (window.location.hash) {
+      window.history.pushState(null, "", "/");
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    }
+  }
 
   async function handleSignOut() {
     if (!supabase) {
@@ -52,12 +77,20 @@ export default function Navbar() {
   return (
     <header className="bg-emerald-900 text-white">
       <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
-        <Link href="/" className="font-bold tracking-wide flex items-center gap-2">
+        <Link
+          href="/"
+          className="font-bold tracking-wide flex items-center gap-2"
+          onClick={goToList}
+        >
           <img src="/images/logo.jpg" alt="" className="h-8 w-8 rounded-full" />
           WildVista
         </Link>
         <nav className="flex items-center gap-4 text-sm">
-          <Link href="/">Animals</Link>
+          {isAdmin ? (
+            <Link href="/#add">Add Animals</Link>
+          ) : (
+            <Link href="/">Animals</Link>
+          )}
           {email ? (
             <>
               <span className="max-w-48 truncate text-emerald-100">{email}</span>

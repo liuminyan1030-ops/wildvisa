@@ -8,13 +8,12 @@
 
   Input: email and password from the two inputs.
   Processing: zodResolver(loginSchema), then supabase.auth.signUp.
-  Output: field errors, a server error, or a success sentence.
+  Output: field errors, a server error, or a redirect to /login.
 */
 
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginInput } from "@/lib/loginSchema";
@@ -22,7 +21,6 @@ import { supabase } from "@/lib/supabase";
 
 export default function RegisterForm() {
   const [serverError, setServerError] = useState("");
-  const [accountCreated, setAccountCreated] = useState(false);
   const {
     register,
     handleSubmit,
@@ -47,20 +45,9 @@ export default function RegisterForm() {
       setServerError(error.message);
       return;
     }
-    setAccountCreated(true);
+    await supabase.auth.signOut();
+    window.location.href = "/login";
   };
-
-  if (accountCreated) {
-    return (
-      <p className="mt-4">
-        Account created. You can{" "}
-        <Link className="underline" href="/login">
-          sign in
-        </Link>
-        . This is a regular user account. An admin is added later in the SQL Editor.
-      </p>
-    );
-  }
 
   return (
     <form onSubmit={handleSubmit(onSignUp)} className="mt-4 max-w-sm space-y-3">

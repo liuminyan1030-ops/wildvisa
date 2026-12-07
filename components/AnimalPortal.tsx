@@ -5,16 +5,18 @@
   Program: Parent for the WildVista animals list page.
   This client component loads every animal from the public.animals table
   and filters by name and habitat in the browser. Guests and regular
-  users only browse. If the signed-in user has a row in admins, AnimalForm
-  is shown above the search box and each card gets Edit and Remove.
-  Child components receive data and callbacks; this parent writes rows.
+  users only browse. Admins land on the same list, with Edit and Remove
+  on each card. Add Animals in the navbar opens /#add, which shows only
+  AnimalForm. Edit also opens that form. Child components receive data
+  and callbacks; this parent writes rows.
 
   Input: none from page.tsx. Rows come from Supabase. The auth session
   comes from supabase.auth. AnimalForm sends the six fields on submit.
   Processing: select loads the list. getSession plus the admins table set
   isAdmin. .filter() runs in the browser on each keystroke. Insert,
   update, and delete run only after the admins check.
-  Output: error text, the add/edit form for admins, SearchBox, and AnimalList.
+  Output: the list for everyone, or AnimalForm when an admin is adding
+  or editing.
 */
 
 "use client";
@@ -36,6 +38,7 @@ export default function AnimalPortal() {
   const [loadError, setLoadError] = useState("");
   const [editing, setEditing] = useState<Animal | null>(null);
   const [formError, setFormError] = useState("");
+  const [showAddForm, setShowAddForm] = useState(false);
 
   async function loadAnimals() {
     if (!supabase) {
@@ -84,8 +87,15 @@ export default function AnimalPortal() {
       void readAccess();
     });
 
+    function readHash() {
+      setShowAddForm(window.location.hash === "#add");
+    }
+    readHash();
+    window.addEventListener("hashchange", readHash);
+
     return () => {
       data.subscription.unsubscribe();
+      window.removeEventListener("hashchange", readHash);
     };
   }, []);
 
@@ -120,7 +130,17 @@ export default function AnimalPortal() {
     setFormError("");
     setEditing(null);
     await loadAnimals();
+    goToList();
     return true;
+  }
+
+  function goToList() {
+    setEditing(null);
+    setFormError("");
+    if (window.location.hash) {
+      window.history.pushState(null, "", "/");
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    }
   }
 
   async function handleRemove(animal: Animal) {
@@ -165,49 +185,44 @@ export default function AnimalPortal() {
         </p>
       )}
 
-      {isAdmin && (
+      {isAdmin && (showAddForm || editing) ? (
         <div id="animal-form">
           <AnimalForm
             editingAnimal={editing}
             error={formError}
             onSubmit={handleSubmit}
-            onCancel={() => {
-              setEditing(null);
-              setFormError("");
-            }}
+            onCancel={goToList}
           />
         </div>
-      )}
+      ) : (
+        <>
+          {loggedIn && !isAdmin && (
+            <p className="rounded-xl border bg-white p-4 text-sm">
+              You are logged in as a regular user. You can browse the animals.
+            </p>
+          )}
 
-      {loggedIn && !isAdmin && (
-        <p className="rounded-xl border bg-white p-4 text-sm">
-          You are logged in as a regular user. You can browse the animals.
-        </p>
+          <SearchBox
+            name={name}
+            habitat={habitat}
+            onNameChange={setName}
+            onHabitatChange={setHabitat}
+          />
+          <p className="text-sm text-stone-500">{filtered.length} animals</p>
+          <AnimalList
+            animals={filtered}
+            onEdit={
+              isAdmin
+                ? (animal) => {
+                    setEditing(animal);
+                    setFormError("");
+                  }
+                : undefined
+            }
+            onRemove={isAdmin ? handleRemove : undefined}
+          />
+        </>
       )}
-
-      <SearchBox
-        name={name}
-        habitat={habitat}
-        onNameChange={setName}
-        onHabitatChange={setHabitat}
-      />
-      <p className="text-sm text-stone-500">{filtered.length} animals</p>
-      <AnimalList
-        animals={filtered}
-        onEdit={
-          isAdmin
-            ? (animal) => {
-                setEditing(animal);
-                setFormError("");
-                document.getElementById("animal-form")?.scrollIntoView({
-                  behavior: "smooth",
-                  block: "start",
-                });
-              }
-            : undefined
-        }
-        onRemove={isAdmin ? handleRemove : undefined}
-      />
     </div>
   );
 }
