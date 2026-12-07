@@ -2,27 +2,29 @@
   Student Name: Minyan Liu
   Date: December 6, 2026
 
-  Program: Admin staff page for add / edit / remove.
+  Program: Admin add-animal page.
   The page first checks Auth, then the admins table. Regular users see a
-  reminder and a login link. Only an admin sees AnimalPortal, which already
-  shows AnimalForm and Edit / Remove on each card. RLS in Postgres is the
-  real lock; hiding the form is only the UI.
+  reminder and a login link. Only an admin sees AnimalForm. RLS in
+  Postgres is the real lock; hiding the form is only the UI.
 
-  Input: session and admins row.
-  Processing: getSession, then select from admins.
-  Output: the same list and form as the home page, or a blocked message.
+  Input: session, admins row, and form fields from AnimalForm.
+  Processing: getSession, select from admins, then insert one row.
+  Output: AnimalForm, or a blocked message.
 */
 
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import AnimalPortal from "@/components/AnimalPortal";
+import AnimalForm from "@/components/AnimalForm";
 import { supabase } from "@/lib/supabase";
+import type { Animal } from "@/lib/types";
+import { toRowPayload } from "@/lib/animalRow";
 
 export default function StaffPage() {
   const [accessChecked, setAccessChecked] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!supabase) {
@@ -49,6 +51,28 @@ export default function StaffPage() {
       setAccessChecked(true);
     });
   }, []);
+
+  async function handleSubmit(animal: Omit<Animal, "id">) {
+    if (!supabase) {
+      setError("Add Supabase keys to .env.local first.");
+      return false;
+    }
+    if (!animal.name || !animal.species || !animal.habitat) {
+      setError("Name, species, and habitat are required.");
+      return false;
+    }
+
+    const { error: insertError } = await supabase
+      .from("animals")
+      .insert(toRowPayload(animal));
+    if (insertError) {
+      setError(insertError.message);
+      return false;
+    }
+
+    window.location.href = "/";
+    return true;
+  }
 
   if (!supabase) {
     return (
@@ -80,9 +104,15 @@ export default function StaffPage() {
   }
 
   return (
-    <main className="flex-1 max-w-5xl mx-auto w-full space-y-6 p-6">
-      <h1 className="text-2xl font-bold">Staff page</h1>
-      <AnimalPortal />
+    <main className="flex-1 max-w-5xl mx-auto w-full p-6">
+      <AnimalForm
+        editingAnimal={null}
+        error={error}
+        onSubmit={handleSubmit}
+        onCancel={() => {
+          window.location.href = "/";
+        }}
+      />
     </main>
   );
 }

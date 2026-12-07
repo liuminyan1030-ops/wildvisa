@@ -6,7 +6,7 @@
   This is a client component because it reads the Auth session. Guests
   see Animals, Sign in, and Sign up. After login the header shows the
   user's email and a Sign out button. Admins see Add Animals instead of
-  Animals; that link opens AnimalForm. The logo always returns to the list.
+  Animals; that Link goes to /staff, which renders AnimalForm.
 
   Input: the Auth session from supabase.auth, plus a row in admins.
   Processing: getSession and onAuthStateChange set the email. The admins
@@ -59,13 +59,6 @@ export default function Navbar() {
     };
   }, []);
 
-  function goToList() {
-    if (window.location.hash) {
-      window.history.pushState(null, "", "/");
-      window.dispatchEvent(new HashChangeEvent("hashchange"));
-    }
-  }
-
   async function handleSignOut() {
     if (!supabase) {
       return;
@@ -77,17 +70,13 @@ export default function Navbar() {
   return (
     <header className="bg-emerald-900 text-white">
       <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
-        <Link
-          href="/"
-          className="font-bold tracking-wide flex items-center gap-2"
-          onClick={goToList}
-        >
+        <Link href="/" className="font-bold tracking-wide flex items-center gap-2">
           <img src="/images/logo.jpg" alt="" className="h-8 w-8 rounded-full" />
           WildVista
         </Link>
         <nav className="flex items-center gap-4 text-sm">
           {isAdmin ? (
-            <Link href="/#add">Add Animals</Link>
+            <Link href="/staff">Add Animals</Link>
           ) : (
             <Link href="/">Animals</Link>
           )}
