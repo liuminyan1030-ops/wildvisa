@@ -40,9 +40,13 @@ export default function RegisterForm() {
       return;
     }
 
-    const { error } = await supabase.auth.signUp(data);
+    const { data: result, error } = await supabase.auth.signUp(data);
     if (error) {
       setServerError(error.message);
+      return;
+    }
+    if (result.user && result.user.identities && result.user.identities.length === 0) {
+      setServerError("This email already has an account. Please sign in.");
       return;
     }
     await supabase.auth.signOut();

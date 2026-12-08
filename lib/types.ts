@@ -1,5 +1,5 @@
 /*
-  Student Name: 
+  Student Name: Minyan Liu 
 
   Program: Animal type used by the WildVista React components.
   This file only exports a type. It is not a component and it has no

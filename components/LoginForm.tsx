@@ -42,9 +42,11 @@ export default function LoginForm() {
       return;
     }
 
-    const { error } = await supabase.auth.signInWithPassword(data);
-    if (error) {
-      setServerError(error.message);
+    const { data: result, error } = await supabase.auth.signInWithPassword(data);
+    if (error || !result.session) {
+      setServerError(
+        error?.message ?? "No account with this email, or the password is wrong."
+      );
       return;
     }
     window.location.href = "/";
